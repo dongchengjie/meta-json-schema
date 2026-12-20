@@ -1,3 +1,11 @@
+## v1.19.35
+
+### Changes
+
+- 新增: snell 出站新增配置项 `userkey`，支持在 version 6 中作为 Snell ClientID 发送
+
+---
+
 ## v1.19.34
 
 ### Changes

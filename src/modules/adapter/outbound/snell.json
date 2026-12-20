@@ -227,6 +227,12 @@
           "description": "预共享密钥",
           "markdownDescription": "预共享密钥"
         },
+        "userkey": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "用户密钥",
+          "description": "仅 version 6 支持，作为 Snell ClientID 发送，长度不超过 255 字节",
+          "markdownDescription": "仅 `version 6` 支持，作为 Snell `ClientID` 发送，长度不超过 255 字节"
+        },
         "udp": {
           "$ref": "#/definitions/compatible/boolean",
           "title": "启用UDP",
