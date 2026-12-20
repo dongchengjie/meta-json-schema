@@ -168,6 +168,13 @@
       "markdownDescription": "黑名单模式如果匹配成功则不返回fake-ip;白名单则相反;规则模式与路由rules匹配逻辑一致",
       "default": "blacklist"
     },
+    "fake-ip-disable-mapping": {
+      "type": "boolean",
+      "title": "禁用fake-ip模式下的redir-host映射",
+      "description": "仅在 enhanced-mode 为 fake-ip 时生效，禁用对返回真实 IP 的域名执行 redir-host 映射",
+      "markdownDescription": "仅在 `enhanced-mode` 为 `fake-ip` 时生效，禁用对返回真实 IP 的域名执行 `redir-host` 映射",
+      "default": false
+    },
     "fake-ip-ttl": {
       "type": "integer",
       "title": "fakeip查询返回的TTL",
