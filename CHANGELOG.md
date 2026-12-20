@@ -5,6 +5,7 @@
 - 新增: snell 出站新增配置项 `userkey`，支持在 version 6 中作为 Snell ClientID 发送
 - 新增: dns 新增配置项 `fake-ip-disable-mapping`，支持在 fake-ip 模式下禁用 redir-host 映射
 - 新增: gost-relay 出站新增配置项 `ws` 与 `ws-opts`，支持 WebSocket 传输
+- 新增: vless `xhttp-opts` 与 `download-settings` 新增配置项 `max-receive-buffer-per-stream`，支持配置 HTTP/2 单流接收窗口大小
 
 ### Bug Fixes
 

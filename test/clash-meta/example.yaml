@@ -1125,6 +1125,7 @@ proxies: # socks5
       uplink-chunk-size: 0 # only applicable when uplink-data-placement is not body
       sc-max-each-post-bytes: 1000000
       sc-min-posts-interval-ms: 30
+      max-receive-buffer-per-stream: 8388608 # Bytes; HTTP/2 only; defaults to HTTP/2 library default (4 MiB)
       reuse-settings: # aka XMUX
         max-concurrency: "16-32"
         max-connections: "0"
@@ -1145,6 +1146,7 @@ proxies: # socks5
           h-max-request-times: "600-900"
           h-max-reusable-secs: "1800-3000"
           h-keep-alive-period: 0
+        max-receive-buffer-per-stream: 0 # Bytes; omitted inherits above, explicit 0 restores HTTP/2 library default (4 MiB)
         # # proxy part
         server: example.com
         port: 443

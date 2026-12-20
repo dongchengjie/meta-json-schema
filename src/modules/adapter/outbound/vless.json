@@ -190,6 +190,15 @@
           "markdownDescription": "支持固定值（如：30）或范围（如：80-120）",
           "default": "30"
         },
+        "max-receive-buffer-per-stream": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 0, "maximum": 2147483647 }
+          ],
+          "title": "HTTP/2 单流最大接收窗口",
+          "description": "单位:bytes，最大 2147483647，仅 HTTP/2 生效；默认使用 HTTP/2 库默认值（4 MiB）",
+          "markdownDescription": "单位:`bytes`，最大 `2147483647`，仅 `HTTP/2` 生效；默认使用 `HTTP/2` 库默认值（`4 MiB`）"
+        },
         "reuse-settings": { "title": "复用配置", "$ref": "#/definitions/reuse-settings" },
         "download-settings": { "title": "下载配置", "$ref": "#/definitions/download-settings" }
       }
@@ -490,6 +499,15 @@
           ]
         },
         "reuse-settings": { "title": "复用配置", "$ref": "#/definitions/reuse-settings" },
+        "max-receive-buffer-per-stream": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 0, "maximum": 2147483647 }
+          ],
+          "title": "HTTP/2 单流最大接收窗口",
+          "description": "单位:bytes，范围 0-2147483647，仅 HTTP/2 生效；默认继承外层 max-receive-buffer-per-stream，设为 0 可恢复 HTTP/2 库默认值（4 MiB）",
+          "markdownDescription": "单位:`bytes`，范围 `0`-`2147483647`，仅 `HTTP/2` 生效；默认继承外层 `max-receive-buffer-per-stream`，设为 `0` 可恢复 `HTTP/2` 库默认值（`4 MiB`）"
+        },
         "server": {
           "$ref": "#/definitions/patterns/server",
           "title": "下载服务器",
@@ -609,7 +627,9 @@
     },
     "shadow-tls-security-mode": {
       "required": ["shadow-tls-opts"],
-      "properties": { "shadow-tls-opts": { "$ref": "./shadowtls.json#/definitions/security-mode" } }
+      "properties": {
+        "shadow-tls-opts": { "$ref": "./shadowtls.json#/definitions/security-mode" }
+      }
     },
     "restls-security-mode": {
       "required": ["restls-opts"],
