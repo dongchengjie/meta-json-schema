@@ -291,7 +291,7 @@
         "properties": {
           "fake-ip-filter": {
             "$ref": "#/definitions/types/stringArray",
-            "default": ["dns.msftnsci.com", "www.msftnsci.com", "www.msftconnecttest.com"]
+            "default": ["dns.msftncsi.com", "www.msftncsi.com", "www.msftconnecttest.com"]
           }
         }
       }

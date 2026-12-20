@@ -5,6 +5,10 @@
 - 新增: snell 出站新增配置项 `userkey`，支持在 version 6 中作为 Snell ClientID 发送
 - 新增: dns 新增配置项 `fake-ip-disable-mapping`，支持在 fake-ip 模式下禁用 redir-host 映射
 
+### Bug Fixes
+
+- 修复: dns `fake-ip-filter` 默认列表中的 `dns.msftncsi.com` 与 `www.msftncsi.com` 拼写错误
+
 ---
 
 ## v1.19.34
