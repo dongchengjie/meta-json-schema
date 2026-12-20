@@ -629,7 +629,7 @@ proxies: # socks5
     port: 443
     udp: true
     tls: true
-    mux: true # relay+mtls when tls is also true
+    mux: true # with tls enabled and ws disabled, this selects relay+mtls
     sni: relay.example.com
     username: user
     password: pass
@@ -638,6 +638,23 @@ proxies: # socks5
     certificate: ./client.crt
     private-key: ./client.key
     skip-cert-verify: true
+
+  - name: "gost-relay-ws-hop"
+    type: gost-relay
+    server: relay.example.com
+    port: 443
+    udp: true
+    ws: true # enables WebSocket; combine with tls/mux for relay+wss/mws/mwss
+    ws-opts:
+      path: /ws # GOST default; set to match the listener's ws.path
+      headers:
+        Host: relay.example.com
+    tls: true
+    mux: true
+    sni: relay.example.com # optional; defaults to ws-opts.headers.Host, or server if absent
+    username: user
+    password: pass
+    client-fingerprint: chrome
 
   - name: "ss6-gost-relay"
     type: ss

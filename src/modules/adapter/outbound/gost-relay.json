@@ -6,7 +6,27 @@
     "patterns": { "$ref": "../../../definitions/patterns.json" },
     "enums": { "$ref": "../../../definitions/enums.json" },
     "basic-option": { "$ref": "./base.json#/definitions/basic-option" },
-    "smux": { "$ref": "./singmux.json" }
+    "smux": { "$ref": "./singmux.json" },
+    "ws-option": {
+      "type": "object",
+      "title": "WebSocket配置",
+      "properties": {
+        "path": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "路径",
+          "description": "WebSocket 请求路径",
+          "markdownDescription": "`WebSocket` 请求路径",
+          "default": "/ws"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/compatible/string" },
+          "title": "请求头",
+          "description": "WebSocket 握手请求头",
+          "markdownDescription": "`WebSocket` 握手请求头"
+        }
+      }
+    }
   },
   "allOf": [
     { "title": "basic配置", "$ref": "#/definitions/basic-option" },
@@ -52,6 +72,14 @@
           "description": "启用UDP",
           "markdownDescription": "启用`UDP`"
         },
+        "ws": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用WebSocket",
+          "description": "启用 WebSocket 传输，可与 tls、mux 组合使用",
+          "markdownDescription": "启用 `WebSocket` 传输，可与 `tls`、`mux` 组合使用",
+          "default": false
+        },
+        "ws-opts": { "$ref": "#/definitions/ws-option" },
         "tls": {
           "$ref": "#/definitions/compatible/boolean",
           "title": "启用TLS",
@@ -68,8 +96,8 @@
         "sni": {
           "$ref": "#/definitions/compatible/string",
           "title": "SNI",
-          "description": "SNI(Server Name Indication)",
-          "markdownDescription": "`SNI`(Server Name Indication)"
+          "description": "SNI(Server Name Indication)，启用 WebSocket 时默认取 ws-opts.headers.Host，否则取 server",
+          "markdownDescription": "`SNI`(Server Name Indication)，启用 `WebSocket` 时默认取 `ws-opts.headers.Host`，否则取 `server`"
         },
         "username": {
           "$ref": "#/definitions/compatible/string",
