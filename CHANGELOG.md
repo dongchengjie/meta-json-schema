@@ -6,6 +6,7 @@
 - 新增: tailscale 出站新增配置项 `advertise-tags`，支持注册时申请 ACL 标签
 - 新增: sudoku 出站与入站支持 v2（tsudoku）及配置项 `server-key`、`users`、`padding-rate`、`udp-mode`、`conns`，并移除 `padding-min` 与 `padding-max`
 - 新增: proxy 和 listener 新增 `naive` 协议，支持 HTTPS/HTTP/QUIC 传输及 UoT
+- 调整: ssh 出站 `host-key-algorithms` 支持 ML-DSA 与 `ssh-mldsa44-ed25519` 复合算法，并移除 `ssh-dss` 与 `ssh-dss-cert-v01@openssh.com`
 
 ### Bug Fixes
 
