@@ -94,7 +94,7 @@
       "type": "object",
       "title": "hysteria2配置",
       "required": ["name", "server"],
-      "dependentRequired": { "obfs": ["obfs-password"] },
+      "dependencies": { "obfs": ["obfs-password"] },
       "properties": {
         "type": {
           "$ref": "#/definitions/compatible/string",
@@ -152,7 +152,7 @@
           "markdownDescription": "认证密码"
         },
         "obfs": {
-          "enum": ["salamander", "gecko"],
+          "enum": ["salamander", "gecko", "webrtc"],
           "title": "混淆方式",
           "description": "混淆方式",
           "markdownDescription": "混淆方式"

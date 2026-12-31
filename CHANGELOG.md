@@ -3,6 +3,7 @@
 ### Changes
 
 - 新增: proxy 和 listener 新增 `tsubasa` 协议
+- 新增: hysteria2 出站与入站 `obfs` 新增 `webrtc` 混淆方式
 
 ---
 

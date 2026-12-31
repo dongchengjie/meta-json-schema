@@ -99,6 +99,7 @@
       "type": "object",
       "title": "hysteria2配置",
       "required": ["certificate", "private-key"],
+      "dependencies": { "obfs": ["obfs-password"] },
       "properties": {
         "users": {
           "type": "object",
@@ -108,7 +109,7 @@
           "additionalProperties": { "type": "string" }
         },
         "obfs": {
-          "enum": ["salamander", "gecko"],
+          "enum": ["salamander", "gecko", "webrtc"],
           "title": "混淆方式",
           "description": "混淆方式",
           "markdownDescription": "混淆方式"
