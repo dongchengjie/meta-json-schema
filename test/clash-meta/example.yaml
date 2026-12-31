@@ -1715,6 +1715,51 @@ proxies: # socks5
     password: password
     privateKey: path
 
+  # tsubasa
+  - name: tsubasa
+    type: tsubasa
+    server: example.com
+    port: 15300
+    password: "<your-password>"
+    udp: true
+    paths: 1
+    also: ["2001:db8::1", "192.0.2.10:15301"]
+    servers: ["backup.example.com:15300"]
+    keepalive: 15s
+    hop: 15m
+    mtu: 1452
+    window: auto
+    policy: auto
+    calibrate: true
+    calibrate-sizes: [64, 128, 256, 512, 896, 1152, 1400]
+    calibrate-min: 48
+    calibrate-max: 1452
+    calibrate-repeat: 3
+    calibrate-timeout: 600ms
+    calibrate-interval: 5m
+    pmtu: true
+    conn-window: 32M
+    stream-window: 8M
+    stream-send-buffer: 8M
+    max-rate: 100M
+    tail-repair: true
+    reorder: true
+    reorder-hold: 40ms
+    reorder-depth: 256
+    cc: true
+    fec: true
+    fec-gen: 16
+    fec-flush: 25ms
+    fec-min: 0
+    fec-max: 16
+    fec-target: 0.001
+    fec-adapt: 2s
+    harq: true
+    look: quic
+    look-name: www.cloudflare.com
+    hello: browser
+    rests: true
+
   # mieru
   - name: mieru
     type: mieru
@@ -2823,6 +2868,44 @@ listeners:
       min-record-len: 1
       rate-limit: 1000000 # 回落双向转发限速，单位 bit/s；0 表示不限速
       proxy: DIRECT
+
+  - name: tsubasa-in
+    type: tsubasa
+    listen: 0.0.0.0
+    port: 15300
+    password: "<your-password>"
+    users:
+      alice: "<alice-password>"
+      bob: "<bob-password>"
+    peers:
+      - username: carol
+        password: "<carol-old-password>"
+        refuse: "old password retired"
+      - username: carol
+        password: "<carol-new-password>"
+    refuse:
+      bob: "account disabled"
+    mtu: 1452
+    idle: 2m
+    conn-window: 64M
+    stream-window: 16M
+    stream-send-buffer: 8M
+    max-rate: 100M
+    tail-repair: true
+    reorder: true
+    reorder-hold: 40ms
+    reorder-depth: 256
+    fec: true
+    fec-gen: 16
+    fec-min: 0
+    fec-max: 16
+    fec-flush: 25ms
+    fec-adapt: 2s
+    fec-target: 0.001
+    harq: true
+    cc: true
+    obfs-prefix: tls
+    look-site: auto
 
   - name: mieru-in-1
     type: mieru

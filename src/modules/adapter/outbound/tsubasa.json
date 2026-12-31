@@ -1,0 +1,417 @@
+{
+  "type": "object",
+  "title": "outbound-tsubasa",
+  "definitions": {
+    "compatible": { "$ref": "../../../definitions/compatible.json" },
+    "patterns": { "$ref": "../../../definitions/patterns.json" },
+    "basic-option": { "$ref": "./base.json#/definitions/basic-option" },
+    "smux": { "$ref": "./singmux.json" },
+    "binary-size": {
+      "type": "string",
+      "pattern": "^[1-9]\\d*[kKmMgG]$",
+      "errorMessage": "无效的大小格式，应为正整数加 K、M 或 G 后缀（二进制）"
+    },
+    "decimal-rate": {
+      "type": "string",
+      "pattern": "^(?=[0-9.]*[1-9])(?:\\d+(?:\\.\\d+)?|\\.\\d+)[kKmMgG]$",
+      "errorMessage": "无效的速率格式，应为正数加 k、M 或 G 后缀（十进制 bit/s）"
+    },
+    "also-address": {
+      "anyOf": [
+        { "$ref": "#/definitions/patterns/ip" },
+        { "$ref": "#/definitions/patterns/ipPort" }
+      ]
+    },
+    "server-port": {
+      "anyOf": [
+        { "$ref": "#/definitions/patterns/ipv4Port" },
+        { "$ref": "#/definitions/patterns/ipv6Port" },
+        { "$ref": "#/definitions/patterns/domainPort" }
+      ]
+    }
+  },
+  "allOf": [
+    { "title": "basic配置", "$ref": "#/definitions/basic-option" },
+    {
+      "type": "object",
+      "title": "tsubasa配置",
+      "required": ["name", "server", "port", "password"],
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "代理节点类型",
+          "description": "代理节点类型",
+          "markdownDescription": "代理节点类型"
+        },
+        "name": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "代理节点名称",
+          "description": "代理节点名称",
+          "markdownDescription": "代理节点名称"
+        },
+        "server": {
+          "$ref": "#/definitions/patterns/server",
+          "title": "代理节点服务器",
+          "description": "域名或IP",
+          "markdownDescription": "域名或IP"
+        },
+        "servers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/server-port" },
+          "title": "备用服务器列表",
+          "description": "共享密码的独立备用服务器（host:port 格式），切换服务器后已有流需重新建立",
+          "markdownDescription": "共享密码的独立备用服务器（`host:port` 格式），切换服务器后已有流需重新建立"
+        },
+        "port": {
+          "$ref": "#/definitions/patterns/port",
+          "title": "代理节点端口号",
+          "description": "代理节点端口号",
+          "markdownDescription": "代理节点端口号"
+        },
+        "password": {
+          "allOf": [{ "$ref": "#/definitions/compatible/string" }, { "minLength": 1 }],
+          "title": "密码",
+          "description": "两端一致的认证密码",
+          "markdownDescription": "两端一致的认证密码"
+        },
+        "udp": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用UDP",
+          "description": "启用UDP",
+          "markdownDescription": "启用`UDP`",
+          "default": true
+        },
+        "keepalive": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "保活间隔",
+          "description": "定时保活间隔（Go 时长格式，如 15s），默认 15s（QUIC 外观下配置值大于等于 15s 或默认时使用 27s），设为 0 关闭定时保活",
+          "markdownDescription": "定时保活间隔（Go 时长格式，如 `15s`），默认 `15s`（`QUIC` 外观下配置值大于等于 `15s` 或默认时使用 `27s`），设为 `0` 关闭定时保活"
+        },
+        "hello": {
+          "enum": ["browser"],
+          "markdownEnumDescriptions": [
+            "首次握手即使用双密钥 ClientHello，之后根据服务端响应自动选择"
+          ],
+          "title": "QUIC ClientHello 模式",
+          "description": "仅在 look 为 quic 时可用",
+          "markdownDescription": "仅在 `look` 为 `quic` 时可用"
+        },
+        "window": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "避让包长范围",
+          "description": "需避开的 IPv4 总包长范围（包含 IP 和 UDP 头），如 \"340-560\"；支持 auto 或 none",
+          "markdownDescription": "需避开的 IPv4 总包长范围（包含 IP 和 UDP 头），如 `\"340-560\"`；支持 `auto` 或 `none`",
+          "default": "auto"
+        },
+        "policy": {
+          "enum": ["auto", "padup", "pad-up", "pad", "split"],
+          "markdownEnumDescriptions": [
+            "自动选择",
+            "向上填充",
+            "向上填充（padup 别名）",
+            "向上填充（padup 别名）",
+            "对 UDP 数据报分片"
+          ],
+          "title": "包长避让策略",
+          "description": "命中避让包长范围时的数据报处理策略",
+          "markdownDescription": "命中避让包长范围时的数据报处理策略",
+          "default": "auto"
+        },
+        "conn-window": {
+          "$ref": "#/definitions/binary-size",
+          "title": "总接收窗口",
+          "description": "连接总接收窗口大小，最小 256K，支持 K/M/G（二进制）",
+          "markdownDescription": "连接总接收窗口大小，最小 `256K`，支持 `K`/`M`/`G`（二进制）",
+          "default": "32M"
+        },
+        "stream-window": {
+          "$ref": "#/definitions/binary-size",
+          "title": "单流接收窗口",
+          "description": "单条流的接收窗口上限，支持 K/M/G（二进制），默认从 conn-window 的 1/4 起并最多增至 1/2",
+          "markdownDescription": "单条流的接收窗口上限，支持 `K`/`M`/`G`（二进制），默认从 `conn-window` 的 1/4 起并最多增至 1/2"
+        },
+        "stream-send-buffer": {
+          "$ref": "#/definitions/binary-size",
+          "title": "单流发送缓冲区",
+          "description": "每条流的发送缓冲区大小，支持 K/M/G（二进制）",
+          "markdownDescription": "每条流的发送缓冲区大小，支持 `K`/`M`/`G`（二进制）",
+          "default": "8M"
+        },
+        "max-rate": {
+          "$ref": "#/definitions/decimal-rate",
+          "title": "流发送总速率上限",
+          "description": "计入 IP 和 UDP 头的流发送总速率，单位 bit/s，支持 k/M/G（十进制），默认不限速",
+          "markdownDescription": "计入 IP 和 UDP 头的流发送总速率，单位 `bit/s`，支持 `k`/`M`/`G`（十进制），默认不限速"
+        },
+        "tail-repair": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "尾包主动修复",
+          "description": "在流突发末尾主动发送修复包，关闭后仅在发现丢包时发送",
+          "markdownDescription": "在流突发末尾主动发送修复包，关闭后仅在发现丢包时发送",
+          "default": true
+        },
+        "reorder": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "UDP数据报重排",
+          "description": "接收端重排 UDP 数据报；使用多路径（paths > 1）时始终启用",
+          "markdownDescription": "接收端重排 UDP 数据报；使用多路径（`paths > 1`）时始终启用",
+          "default": true
+        },
+        "reorder-hold": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "重排等待时间",
+          "description": "等待缺失 UDP 数据报的最大时间（Go 时长格式）",
+          "markdownDescription": "等待缺失 UDP 数据报的最大时间（Go 时长格式）",
+          "default": "40ms"
+        },
+        "reorder-depth": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 1, "maximum": 65536 }
+          ],
+          "title": "重排窗口深度",
+          "description": "UDP 数据报重排深度，范围 1-65536，向上取整到 2 的幂",
+          "markdownDescription": "UDP 数据报重排深度，范围 `1`-`65536`，向上取整到 2 的幂",
+          "default": 256
+        },
+        "fec-gen": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 1, "maximum": 1024 }
+          ],
+          "title": "FEC分组源包数",
+          "description": "分组纠错每组源包数，范围 1-1024（短头模式至多 256）",
+          "markdownDescription": "分组纠错每组源包数，范围 `1`-`1024`（短头模式至多 `256`）",
+          "default": 16
+        },
+        "fec-min": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 0, "maximum": 1024 }
+          ],
+          "title": "FEC最小修复包数",
+          "description": "请求对端每组至少发送的修复包数，0 表示允许自动暂停修复",
+          "markdownDescription": "请求对端每组至少发送的修复包数，`0` 表示允许自动暂停修复",
+          "default": 0
+        },
+        "fec-max": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 1, "maximum": 1024 }
+          ],
+          "title": "FEC最大修复包数",
+          "description": "请求对端每组发送的修复包数上限，不可大于 fec-gen，默认与 fec-gen 相同",
+          "markdownDescription": "请求对端每组发送的修复包数上限，不可大于 `fec-gen`，默认与 `fec-gen` 相同"
+        },
+        "fec-flush": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "FEC分组刷新等待时间",
+          "description": "未满一组时最多等待的时间（Go 时长格式）",
+          "markdownDescription": "未满一组时最多等待的时间（Go 时长格式）",
+          "default": "25ms"
+        },
+        "fec-adapt": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "FEC自适应调整间隔",
+          "description": "根据接收情况调整冗余请求的基础间隔（Go 时长格式）",
+          "markdownDescription": "根据接收情况调整冗余请求的基础间隔（Go 时长格式）",
+          "default": "2s"
+        },
+        "fec-target": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/number" },
+            { "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+          ],
+          "title": "FEC目标残余丢包率",
+          "description": "期望本端收到的数据报经分组纠错恢复后的丢失比例，范围 (0, 1)",
+          "markdownDescription": "期望本端收到的数据报经分组纠错恢复后的丢失比例，范围 `(0, 1)`",
+          "default": 0.001
+        },
+        "mtu": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 508, "maximum": 65507 }
+          ],
+          "title": "外层UDP负载MTU",
+          "description": "外层 UDP 负载上限，范围 508-65507（QUIC 外观至少 1250），单位: bytes",
+          "markdownDescription": "外层 UDP 负载上限，范围 `508`-`65507`（`QUIC` 外观至少 `1250`），单位: `bytes`",
+          "default": 1452
+        },
+        "calibrate": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用包长校准",
+          "description": "探测并避开路径持续丢弃的 UDP 包长",
+          "markdownDescription": "探测并避开路径持续丢弃的 UDP 包长",
+          "default": true
+        },
+        "calibrate-sizes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 255,
+          "items": { "allOf": [{ "$ref": "#/definitions/compatible/integer" }, { "minimum": 1 }] },
+          "title": "校准探测包长列表",
+          "description": "初始探测的 UDP 负载长度列表，单位: bytes，最多 255 项",
+          "markdownDescription": "初始探测的 UDP 负载长度列表，单位: `bytes`，最多 `255` 项"
+        },
+        "calibrate-min": {
+          "allOf": [{ "$ref": "#/definitions/compatible/integer" }, { "minimum": 1 }],
+          "title": "校准探测长度下限",
+          "description": "包长校准探测下限，单位: bytes",
+          "markdownDescription": "包长校准探测下限，单位: `bytes`",
+          "default": 48
+        },
+        "calibrate-max": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 508, "maximum": 65507 }
+          ],
+          "title": "校准探测长度上限",
+          "description": "包长校准探测上限，范围 508 至 mtu，单位: bytes，默认取 mtu",
+          "markdownDescription": "包长校准探测上限，范围 `508` 至 `mtu`，单位: `bytes`，默认取 `mtu`"
+        },
+        "calibrate-repeat": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 1, "maximum": 255 }
+          ],
+          "title": "校准初始探测次数",
+          "description": "每种长度的初始探测次数，范围 1-255",
+          "markdownDescription": "每种长度的初始探测次数，范围 `1`-`255`",
+          "default": 3
+        },
+        "calibrate-timeout": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "校准每轮等待超时",
+          "description": "每轮包长探测等待响应的时间（Go 时长格式）",
+          "markdownDescription": "每轮包长探测等待响应的时间（Go 时长格式）",
+          "default": "600ms"
+        },
+        "calibrate-interval": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "校准定期重测间隔",
+          "description": "定期重新校准的基准间隔（Go 时长格式）",
+          "markdownDescription": "定期重新校准的基准间隔（Go 时长格式）",
+          "default": "5m"
+        },
+        "pmtu": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用路径MTU探测",
+          "description": "校准时同时探测可通过的最大包长",
+          "markdownDescription": "校准时同时探测可通过的最大包长",
+          "default": true
+        },
+        "paths": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 1, "maximum": 16 }
+          ],
+          "title": "并发路径上限",
+          "description": "每个方向同时承载流量的路径上限，范围 1-16",
+          "markdownDescription": "每个方向同时承载流量的路径上限，范围 `1`-`16`",
+          "default": 1
+        },
+        "also": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/also-address" },
+          "title": "服务器附加地址列表",
+          "description": "同一服务器的其他 IP 或 IP:port 地址；省略端口时首连使用配置的端口，随后跟随服务端通告的端口",
+          "markdownDescription": "同一服务器的其他 `IP` 或 `IP:port` 地址；省略端口时首连使用配置的端口，随后跟随服务端通告的端口"
+        },
+        "fec": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用UDP纠错",
+          "description": "启用 UDP 数据报前向纠错，需两端开启，支持时优先使用滑动窗口纠错",
+          "markdownDescription": "启用 UDP 数据报前向纠错，需两端开启，支持时优先使用滑动窗口纠错",
+          "default": false
+        },
+        "harq": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用HARQ",
+          "description": "双方均开启时，可为未完成分组请求额外修复包",
+          "markdownDescription": "双方均开启时，可为未完成分组请求额外修复包",
+          "default": true
+        },
+        "cc": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "UDP走流内拥塞控制",
+          "description": "让 UDP 数据报在流数据包内传输并受流拥塞控制，建议两端同时设置",
+          "markdownDescription": "让 UDP 数据报在流数据包内传输并受流拥塞控制，建议两端同时设置",
+          "default": false
+        },
+        "obfs": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用混淆",
+          "description": "启用客户端混淆，与 look 互斥",
+          "markdownDescription": "启用客户端混淆，与 `look` 互斥",
+          "default": false
+        },
+        "obfs-prefix": {
+          "enum": ["none", "tls"],
+          "markdownEnumDescriptions": ["无前缀", "添加 TLS 记录头前缀"],
+          "title": "混淆前缀",
+          "description": "外发混淆包的记录前缀，需开启 obfs",
+          "markdownDescription": "外发混淆包的记录前缀，需开启 `obfs`",
+          "default": "none"
+        },
+        "autotune": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "混淆前缀自动调优间隔",
+          "description": "开启 obfs 时定期比较两种前缀丢包情况的间隔（Go 时长格式，正值），默认关闭",
+          "markdownDescription": "开启 `obfs` 时定期比较两种前缀丢包情况的间隔（Go 时长格式，正值），默认关闭"
+        },
+        "look": {
+          "enum": ["quic"],
+          "markdownEnumDescriptions": ["QUIC 外观封装，与 obfs 互斥"],
+          "title": "协议外观伪装",
+          "description": "选择外层传输外观，默认使用原始 UDP，与 obfs 互斥",
+          "markdownDescription": "选择外层传输外观，默认使用原始 UDP，与 `obfs` 互斥"
+        },
+        "look-name": {
+          "$ref": "#/definitions/patterns/domain",
+          "title": "QUIC外观域名",
+          "description": "仅在 look 为 quic 时可用，指定 QUIC 外观握手优先使用的 SNI 域名，默认从内置候选站点选择",
+          "markdownDescription": "仅在 `look` 为 `quic` 时可用，指定 QUIC 外观握手优先使用的 SNI 域名，默认从内置候选站点选择"
+        },
+        "rests": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "空闲休眠",
+          "description": "仅在 look 为 quic 时可用，空闲且无打开流时暂停保活并按需恢复会话",
+          "markdownDescription": "仅在 `look` 为 `quic` 时可用，空闲且无打开流时暂停保活并按需恢复会话",
+          "default": false
+        },
+        "hop": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "路径轮换间隔",
+          "description": "定期更换连接并恢复流的间隔（Go 时长格式）；QUIC 外观默认 15m，其他模式默认关闭，设为 0 关闭",
+          "markdownDescription": "定期更换连接并恢复流的间隔（Go 时长格式）；`QUIC` 外观默认 `15m`，其他模式默认关闭，设为 `0` 关闭"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["look"], "properties": { "look": { "const": "quic" } } },
+          "then": { "properties": { "obfs": { "const": false }, "mtu": { "minimum": 1250 } } },
+          "else": {
+            "not": {
+              "anyOf": [
+                { "required": ["hello"] },
+                { "required": ["look-name"] },
+                { "required": ["rests"], "properties": { "rests": { "const": true } } }
+              ]
+            }
+          }
+        },
+        {
+          "if": { "anyOf": [{ "required": ["obfs-prefix"] }, { "required": ["autotune"] }] },
+          "then": { "required": ["obfs"], "properties": { "obfs": { "const": true } } }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "title": "smux配置",
+      "properties": { "smux": { "title": "smux配置", "$ref": "#/definitions/smux" } }
+    }
+  ]
+}

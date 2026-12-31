@@ -1,3 +1,11 @@
+## v1.19.37
+
+### Changes
+
+- 新增: proxy 和 listener 新增 `tsubasa` 协议
+
+---
+
 ## v1.19.36
 
 ### Changes

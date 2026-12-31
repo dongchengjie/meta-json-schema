@@ -1,0 +1,274 @@
+{
+  "type": "object",
+  "title": "inbound-tsubasa",
+  "definitions": {
+    "patterns": { "$ref": "../../../definitions/patterns.json" },
+    "base-option": { "$ref": "./base.json" },
+    "binary-size": {
+      "type": "string",
+      "pattern": "^[1-9]\\d*[kKmMgG]$",
+      "errorMessage": "无效的大小格式，应为正整数加 K、M 或 G 后缀（二进制）"
+    },
+    "decimal-rate": {
+      "type": "string",
+      "pattern": "^(?=[0-9.]*[1-9])(?:\\d+(?:\\.\\d+)?|\\.\\d+)[kKmMgG]$",
+      "errorMessage": "无效的速率格式，应为正数加 k、M 或 G 后缀（十进制 bit/s）"
+    },
+    "tsubasa-peer": {
+      "type": "object",
+      "title": "Tsubasa用户凭据",
+      "required": ["username", "password"],
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "title": "用户名",
+          "description": "用户名，用于日志和 IN-USER 规则，同名用户可配置多条凭据",
+          "markdownDescription": "用户名，用于日志和 `IN-USER` 规则，同名用户可配置多条凭据"
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "title": "密码",
+          "description": "该凭据的密码，不可与其他凭据或共享密码重复",
+          "markdownDescription": "该凭据的密码，不可与其他凭据或共享密码重复"
+        },
+        "refuse": {
+          "type": "string",
+          "title": "拒绝原因",
+          "description": "非空时拒绝使用该密码的握手并记录此原因，便于密钥轮换时单独停用旧密码",
+          "markdownDescription": "非空时拒绝使用该密码的握手并记录此原因，便于密钥轮换时单独停用旧密码"
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "title": "入站基础配置", "$ref": "#/definitions/base-option" },
+    {
+      "type": "object",
+      "title": "tsubasa配置",
+      "properties": {
+        "password": {
+          "type": "string",
+          "title": "共享密码",
+          "description": "共享认证密码；配置 users 或 peers 时可省略，否则必填",
+          "markdownDescription": "共享认证密码；配置 `users` 或 `peers` 时可省略，否则必填"
+        },
+        "users": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "additionalProperties": { "type": "string", "minLength": 1 },
+          "title": "用户列表(key: value格式)",
+          "description": "username:password，与 peers 合计最多 64 条凭据，密码不可重复",
+          "markdownDescription": "`username`:`password`，与 `peers` 合计最多 `64` 条凭据，密码不可重复"
+        },
+        "refuse": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 1 },
+          "title": "按用户名拒绝列表",
+          "description": "username:拒绝原因，拒绝该用户在 users 和 peers 中的所有密码，原因不能为空",
+          "markdownDescription": "`username`:`拒绝原因`，拒绝该用户在 `users` 和 `peers` 中的所有密码，原因不能为空"
+        },
+        "peers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "$ref": "#/definitions/tsubasa-peer" },
+          "title": "多凭据用户列表",
+          "description": "允许同名用户配置多个密码，与 users 合计最多 64 条凭据，密码不可重复",
+          "markdownDescription": "允许同名用户配置多个密码，与 `users` 合计最多 `64` 条凭据，密码不可重复"
+        },
+        "idle": {
+          "type": "string",
+          "title": "普通会话空闲超时",
+          "description": "普通会话的空闲超时时间（Go 时长格式）；可恢复的休眠会话最多保留 24h",
+          "markdownDescription": "普通会话的空闲超时时间（Go 时长格式）；可恢复的休眠会话最多保留 `24h`",
+          "default": "2m"
+        },
+        "window": {
+          "type": "string",
+          "title": "避让包长范围",
+          "description": "需避开的 IPv4 总包长范围（包含 IP 和 UDP 头），如 \"340-560\"；支持 auto 或 none",
+          "markdownDescription": "需避开的 IPv4 总包长范围（包含 IP 和 UDP 头），如 `\"340-560\"`；支持 `auto` 或 `none`",
+          "default": "auto"
+        },
+        "policy": {
+          "enum": ["auto", "padup", "pad-up", "pad", "split"],
+          "markdownEnumDescriptions": [
+            "自动选择",
+            "向上填充",
+            "向上填充（padup 别名）",
+            "向上填充（padup 别名）",
+            "对 UDP 数据报分片"
+          ],
+          "title": "包长避让策略",
+          "description": "命中避让包长范围时的数据报处理策略",
+          "markdownDescription": "命中避让包长范围时的数据报处理策略",
+          "default": "auto"
+        },
+        "conn-window": {
+          "$ref": "#/definitions/binary-size",
+          "title": "总接收窗口",
+          "description": "每个连接的总接收窗口大小，最小 256K，支持 K/M/G（二进制）",
+          "markdownDescription": "每个连接的总接收窗口大小，最小 `256K`，支持 `K`/`M`/`G`（二进制）",
+          "default": "64M"
+        },
+        "stream-window": {
+          "$ref": "#/definitions/binary-size",
+          "title": "单流接收窗口",
+          "description": "单条流的接收窗口上限，支持 K/M/G（二进制），默认从 conn-window 的 1/4 起并最多增至 1/2",
+          "markdownDescription": "单条流的接收窗口上限，支持 `K`/`M`/`G`（二进制），默认从 `conn-window` 的 1/4 起并最多增至 1/2"
+        },
+        "stream-send-buffer": {
+          "$ref": "#/definitions/binary-size",
+          "title": "单流发送缓冲区",
+          "description": "每条流的发送缓冲区大小，支持 K/M/G（二进制）",
+          "markdownDescription": "每条流的发送缓冲区大小，支持 `K`/`M`/`G`（二进制）",
+          "default": "8M"
+        },
+        "max-rate": {
+          "$ref": "#/definitions/decimal-rate",
+          "title": "流发送总速率上限",
+          "description": "本监听器所有客户端共享的流发送总速率，计入 IP 和 UDP 头，单位 bit/s，支持 k/M/G（十进制），默认不限速",
+          "markdownDescription": "本监听器所有客户端共享的流发送总速率，计入 IP 和 UDP 头，单位 `bit/s`，支持 `k`/`M`/`G`（十进制），默认不限速"
+        },
+        "tail-repair": {
+          "type": "boolean",
+          "title": "尾包主动修复",
+          "description": "在流突发末尾主动发送修复包，关闭后仅在发现丢包时发送",
+          "markdownDescription": "在流突发末尾主动发送修复包，关闭后仅在发现丢包时发送",
+          "default": true
+        },
+        "reorder": {
+          "type": "boolean",
+          "title": "UDP数据报重排",
+          "description": "接收端重排 UDP 数据报",
+          "markdownDescription": "接收端重排 UDP 数据报",
+          "default": true
+        },
+        "reorder-hold": {
+          "type": "string",
+          "title": "重排等待时间",
+          "description": "等待缺失 UDP 数据报的最大时间（Go 时长格式）",
+          "markdownDescription": "等待缺失 UDP 数据报的最大时间（Go 时长格式）",
+          "default": "40ms"
+        },
+        "reorder-depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536,
+          "title": "重排窗口深度",
+          "description": "UDP 数据报重排深度，范围 1-65536，向上取整到 2 的幂",
+          "markdownDescription": "UDP 数据报重排深度，范围 `1`-`65536`，向上取整到 2 的幂",
+          "default": 256
+        },
+        "fec-gen": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024,
+          "title": "FEC分组源包数",
+          "description": "分组纠错每组源包数，范围 1-1024（短头模式至多 256）",
+          "markdownDescription": "分组纠错每组源包数，范围 `1`-`1024`（短头模式至多 `256`）",
+          "default": 16
+        },
+        "fec-min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024,
+          "title": "FEC最小修复包数",
+          "description": "请求对端每组至少发送的修复包数，0 表示允许自动暂停修复",
+          "markdownDescription": "请求对端每组至少发送的修复包数，`0` 表示允许自动暂停修复",
+          "default": 0
+        },
+        "fec-max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024,
+          "title": "FEC最大修复包数",
+          "description": "请求对端每组发送的修复包数上限，不可大于 fec-gen，默认与 fec-gen 相同",
+          "markdownDescription": "请求对端每组发送的修复包数上限，不可大于 `fec-gen`，默认与 `fec-gen` 相同"
+        },
+        "fec-flush": {
+          "type": "string",
+          "title": "FEC分组刷新等待时间",
+          "description": "未满一组时最多等待的时间（Go 时长格式）",
+          "markdownDescription": "未满一组时最多等待的时间（Go 时长格式）",
+          "default": "25ms"
+        },
+        "fec-adapt": {
+          "type": "string",
+          "title": "FEC自适应调整间隔",
+          "description": "根据接收情况调整冗余请求的基础间隔（Go 时长格式）",
+          "markdownDescription": "根据接收情况调整冗余请求的基础间隔（Go 时长格式）",
+          "default": "2s"
+        },
+        "fec-target": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1,
+          "title": "FEC目标残余丢包率",
+          "description": "期望本端收到的数据报经分组纠错恢复后的丢失比例，范围 (0, 1)",
+          "markdownDescription": "期望本端收到的数据报经分组纠错恢复后的丢失比例，范围 `(0, 1)`",
+          "default": 0.001
+        },
+        "mtu": {
+          "type": "integer",
+          "minimum": 508,
+          "maximum": 65507,
+          "title": "外层UDP负载MTU",
+          "description": "外层 UDP 负载上限，范围 508-65507，单位: bytes",
+          "markdownDescription": "外层 UDP 负载上限，范围 `508`-`65507`，单位: `bytes`",
+          "default": 1452
+        },
+        "fec": {
+          "type": "boolean",
+          "title": "启用UDP纠错",
+          "description": "启用 UDP 数据报前向纠错，需两端开启，支持时优先使用滑动窗口纠错",
+          "markdownDescription": "启用 UDP 数据报前向纠错，需两端开启，支持时优先使用滑动窗口纠错",
+          "default": false
+        },
+        "harq": {
+          "type": "boolean",
+          "title": "启用HARQ",
+          "description": "双方均开启时，可为未完成分组请求额外修复包",
+          "markdownDescription": "双方均开启时，可为未完成分组请求额外修复包",
+          "default": true
+        },
+        "cc": {
+          "type": "boolean",
+          "title": "UDP走流内拥塞控制",
+          "description": "让 UDP 数据报在流数据包内传输并受流拥塞控制",
+          "markdownDescription": "让 UDP 数据报在流数据包内传输并受流拥塞控制",
+          "default": false
+        },
+        "obfs-prefix": {
+          "enum": ["none", "tls"],
+          "markdownEnumDescriptions": ["无前缀", "添加 TLS 记录头前缀"],
+          "title": "混淆回包前缀",
+          "description": "指定 obfs 回包的记录前缀",
+          "markdownDescription": "指定 `obfs` 回包的记录前缀",
+          "default": "none"
+        },
+        "look-site": {
+          "anyOf": [
+            { "enum": ["auto", "none"] },
+            { "$ref": "#/definitions/patterns/ipv4Port" },
+            { "$ref": "#/definitions/patterns/ipv6Port" },
+            { "$ref": "#/definitions/patterns/domainPort" }
+          ],
+          "title": "QUIC外观采样与回落站点",
+          "description": "默认 auto（使用已认证客户端的 SNI 与 443 端口），可指定 host:port，设为 none 关闭站点采样与普通 QUIC 回落",
+          "markdownDescription": "默认 `auto`（使用已认证客户端的 SNI 与 443 端口），可指定 `host:port`，设为 `none` 关闭站点采样与普通 QUIC 回落",
+          "default": "auto"
+        }
+      },
+      "anyOf": [
+        { "required": ["password"], "properties": { "password": { "minLength": 1 } } },
+        { "required": ["users"], "properties": { "users": { "minProperties": 1 } } },
+        { "required": ["peers"], "properties": { "peers": { "minItems": 1 } } }
+      ]
+    }
+  ]
+}

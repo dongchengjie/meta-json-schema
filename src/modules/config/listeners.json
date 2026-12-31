@@ -22,7 +22,8 @@
     "sudoku": { "$ref": "../listener/inbound/sudoku.json" },
     "trusttunnel": { "$ref": "../listener/inbound/trusttunnel.json" },
     "naive": { "$ref": "../listener/inbound/naive.json" },
-    "shadowquic": { "$ref": "../listener/inbound/shadowquic.json" }
+    "shadowquic": { "$ref": "../listener/inbound/shadowquic.json" },
+    "tsubasa": { "$ref": "../listener/inbound/tsubasa.json" }
   },
   "items": {
     "anyOf": [
@@ -236,6 +237,16 @@
             "properties": { "type": { "title": "shadowquic配置", "const": "shadowquic" } }
           },
           { "$ref": "#/definitions/shadowquic" }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "type": "object",
+            "title": "tsubasa配置",
+            "properties": { "type": { "title": "tsubasa配置", "const": "tsubasa" } }
+          },
+          { "$ref": "#/definitions/tsubasa" }
         ]
       }
     ]
