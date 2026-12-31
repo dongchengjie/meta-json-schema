@@ -1,3 +1,11 @@
+## v1.19.36
+
+### Changes
+
+- 移除: listener mieru 弃用配置项 `user-hint-is-mandatory`
+
+---
+
 ## v1.19.35
 
 ### Changes

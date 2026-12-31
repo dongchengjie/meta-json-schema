@@ -30,11 +30,15 @@
           "markdownDescription": "详见https://github.com/enfein/mieru/blob/main/docs/traffic-pattern.md"
         },
         "user-hint-is-mandatory": {
-          "type": "boolean",
-          "title": "强制客户端必须发送用户提示",
-          "description": "加速 mita 服务器对网络数据包的解密（如果不发送用户提示，代理服务器将拒绝连接）",
-          "markdownDescription": "加速 mita 服务器对网络数据包的解密（如果不发送用户提示，代理服务器将拒绝连接）",
-          "default": false
+          "allOf": [
+            {
+              "type": "boolean",
+              "title": "强制客户端必须发送用户提示",
+              "description": "加速 mita 服务器对网络数据包的解密（如果不发送用户提示，代理服务器将拒绝连接）",
+              "markdownDescription": "加速 mita 服务器对网络数据包的解密（如果不发送用户提示，代理服务器将拒绝连接）"
+            },
+            { "deprecationMessage": "v1.19.36 已弃用(不再生效)" }
+          ]
         },
         "tcp-idle-timeout": {
           "type": "integer",
