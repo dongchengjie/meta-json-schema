@@ -5,6 +5,7 @@
 - 移除: listener mieru 弃用配置项 `user-hint-is-mandatory`
 - 新增: tailscale 出站新增配置项 `advertise-tags`，支持注册时申请 ACL 标签
 - 新增: sudoku 出站与入站支持 v2（tsudoku）及配置项 `server-key`、`users`、`padding-rate`、`udp-mode`、`conns`，并移除 `padding-min` 与 `padding-max`
+- 新增: proxy 新增 `naive` 协议
 
 ---
 

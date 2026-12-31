@@ -25,6 +25,7 @@
     "sudoku": { "$ref": "../adapter/outbound/sudoku.json" },
     "masque": { "$ref": "../adapter/outbound/masque.json" },
     "trusttunnel": { "$ref": "../adapter/outbound/trusttunnel.json" },
+    "naive": { "$ref": "../adapter/outbound/naive.json" },
     "openvpn": { "$ref": "../adapter/outbound/openvpn.json" },
     "tailscale": { "$ref": "../adapter/outbound/tailscale.json" },
     "zerotier": { "$ref": "../adapter/outbound/zerotier.json" },
@@ -261,6 +262,16 @@
             "properties": { "type": { "title": "trusttunnel配置", "const": "trusttunnel" } }
           },
           { "$ref": "#/definitions/trusttunnel" }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "type": "object",
+            "title": "naive",
+            "properties": { "type": { "title": "naive配置", "const": "naive" } }
+          },
+          { "$ref": "#/definitions/naive" }
         ]
       },
       {

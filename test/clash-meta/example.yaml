@@ -1854,6 +1854,25 @@ proxies: # socks5
   # min-streams: 5 # Minimum multiplexed streams in a connection before opening a new connection. Conflict with max-streams.
   # max-streams: 0 # Maximum multiplexed streams in a connection before opening a new connection. Conflict with max-connections and min-streams.
 
+  # naive
+  - name: "naive"
+    type: naive
+    server: proxy.example.com
+    port: 443
+    username: username
+    password: password
+    protocol: https
+    sni: proxy.example.com
+    ech-opts:
+      enable: true
+      query-server-name: ech.example.com
+    idle-timeout: 600
+    tunnel-timeout: 1800
+    insecure-concurrency: 2
+    extra-headers: "X-Example: value\r\nX-Other: value"
+    ip-version: dual
+    dialer-proxy: "proxy-group"
+
   # dns 出站会将请求劫持到内部 dns 模块，所有请求均在内部处理
   - name: "dns-out"
     type: dns

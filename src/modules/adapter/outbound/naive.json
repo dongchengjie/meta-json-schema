@@ -1,0 +1,129 @@
+{
+  "type": "object",
+  "title": "outbound-naive",
+  "definitions": {
+    "compatible": { "$ref": "../../../definitions/compatible.json" },
+    "patterns": { "$ref": "../../../definitions/patterns.json" },
+    "basic-option": { "$ref": "./base.json#/definitions/basic-option" },
+    "ech-options": { "$ref": "./ech.json#/definitions/ech-options" },
+    "smux": { "$ref": "./singmux.json" }
+  },
+  "allOf": [
+    { "title": "basic配置", "$ref": "#/definitions/basic-option" },
+    {
+      "type": "object",
+      "title": "naive配置",
+      "required": ["name", "server", "port"],
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "代理节点类型",
+          "description": "代理节点类型",
+          "markdownDescription": "代理节点类型"
+        },
+        "name": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "代理节点名称",
+          "description": "代理节点名称",
+          "markdownDescription": "代理节点名称"
+        },
+        "server": {
+          "$ref": "#/definitions/patterns/server",
+          "title": "代理节点服务器",
+          "description": "域名或IP",
+          "markdownDescription": "域名或IP"
+        },
+        "port": {
+          "$ref": "#/definitions/patterns/port",
+          "title": "代理节点端口号",
+          "description": "代理节点端口号",
+          "markdownDescription": "代理节点端口号"
+        },
+        "username": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "用户名",
+          "description": "Basic 认证用户名",
+          "markdownDescription": "Basic 认证用户名"
+        },
+        "password": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "密码",
+          "description": "Basic 认证密码",
+          "markdownDescription": "Basic 认证密码"
+        },
+        "protocol": {
+          "enum": ["https", "http", "quic"],
+          "markdownEnumDescriptions": ["HTTPS（HTTP/2、HTTP/1.1）", "明文 HTTP", "QUIC（HTTP/3）"],
+          "title": "代理传输协议",
+          "description": "与代理服务器通信使用的传输协议",
+          "markdownDescription": "与代理服务器通信使用的传输协议",
+          "default": "https"
+        },
+        "sni": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "SNI",
+          "description": "覆盖代理主机名与证书校验名，默认使用 server",
+          "markdownDescription": "覆盖代理主机名与证书校验名，默认使用 `server`"
+        },
+        "ech-opts": { "$ref": "#/definitions/ech-options" },
+        "insecure-concurrency": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 1, "maximum": 2147483647 }
+          ],
+          "title": "并发隧道分区数",
+          "description": "轮询使用的网络分区数量，增大该值会降低流量分析防护",
+          "markdownDescription": "轮询使用的网络分区数量，增大该值会降低流量分析防护",
+          "default": 1
+        },
+        "extra-headers": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "附加请求头",
+          "description": "附加到 CONNECT 请求的自定义头，多行以 CRLF 分隔",
+          "markdownDescription": "附加到 `CONNECT` 请求的自定义头，多行以 `CRLF` 分隔"
+        },
+        "idle-timeout": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 1, "maximum": 2147483647 }
+          ],
+          "title": "流空闲超时",
+          "description": "隧道流空闲上限，单位: s，默认 600（Android 默认 300）",
+          "markdownDescription": "隧道流空闲上限，单位: `s`，默认 `600`（Android 默认 `300`）"
+        },
+        "tunnel-timeout": {
+          "allOf": [
+            { "$ref": "#/definitions/compatible/integer" },
+            { "minimum": 1, "maximum": 2147483647 }
+          ],
+          "title": "隧道轮换周期",
+          "description": "HTTPS 和 QUIC 隧道分区的轮换周期，单位: s，默认 1800（Android 默认 600）",
+          "markdownDescription": "HTTPS 和 QUIC 隧道分区的轮换周期，单位: `s`，默认 `1800`（Android 默认 `600`）"
+        },
+        "ca": {
+          "$ref": "#/definitions/compatible/string",
+          "title": "自定义 CA 证书",
+          "description": "PEM 格式根证书内容，替换默认 Chrome Root Store；protocol 为 http 时忽略",
+          "markdownDescription": "PEM 格式根证书内容，替换默认 Chrome Root Store；`protocol` 为 `http` 时忽略"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["protocol", "ech-opts"],
+            "properties": {
+              "protocol": { "const": "http" },
+              "ech-opts": { "required": ["enable"], "properties": { "enable": { "const": true } } }
+            }
+          },
+          "then": false
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "title": "smux配置",
+      "properties": { "smux": { "title": "smux配置", "$ref": "#/definitions/smux" } }
+    }
+  ]
+}
