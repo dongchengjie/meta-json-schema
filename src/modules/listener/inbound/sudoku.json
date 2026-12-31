@@ -6,6 +6,8 @@
     "base-option": { "$ref": "./base.json" },
     "mux-option": { "$ref": "./mux.json" },
     "sudoku-http-mask-options": {
+      "type": "object",
+      "title": "HTTP掩码配置",
       "properties": {
         "disable": {
           "type": "boolean",
@@ -24,15 +26,35 @@
             "WebSocket 隧道"
           ],
           "title": "HTTP掩码模式",
-          "description": "stream/poll/auto 支持走 CDN/反代",
-          "markdownDescription": "stream/poll/auto 支持走 CDN/反代",
+          "description": "仅 v1，stream/poll/auto 支持走 CDN/反代",
+          "markdownDescription": "仅 `v1`，`stream`/`poll`/`auto` 支持走 CDN/反代",
           "default": "legacy"
         },
         "path-root": {
           "type": "string",
           "title": "HTTP 隧道端点一级路径前缀（双方需一致）",
-          "description": "例如 \"aabbcc\" 或 \"/aabbcc/\" => /aabbcc/session、/aabbcc/stream、/aabbcc/api/v1/upload",
-          "markdownDescription": "例如 \"aabbcc\" 或 \"/aabbcc/\" => /aabbcc/session、/aabbcc/stream、/aabbcc/api/v1/upload"
+          "description": "仅 v1，例如 \"aabbcc\" 或 \"/aabbcc/\" => /aabbcc/session、/aabbcc/stream、/aabbcc/api/v1/upload",
+          "markdownDescription": "仅 `v1`，例如 `\"aabbcc\"` 或 `\"/aabbcc/\"` => `/aabbcc/session`、`/aabbcc/stream`、`/aabbcc/api/v1/upload`"
+        }
+      }
+    },
+    "sudoku-user": {
+      "type": "object",
+      "title": "Sudoku v2 用户",
+      "required": ["key"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "title": "用户凭据",
+          "description": "Sudoku v2 用户凭据（mihomo generate sudoku-v2-user 的 Credential）",
+          "markdownDescription": "Sudoku v2 用户凭据（`mihomo generate sudoku-v2-user` 的 `Credential`）"
+        },
+        "alias": {
+          "type": "string",
+          "title": "用户别名",
+          "description": "用于日志和 IN-USER 规则的用户名，默认使用 UID 的十六进制表示",
+          "markdownDescription": "用于日志和 `IN-USER` 规则的用户名，默认使用 UID 的十六进制表示"
         }
       }
     }
@@ -47,29 +69,37 @@
         "key": {
           "type": "string",
           "title": "服务端密钥",
-          "description": "如果你使用sudoku生成的ED25519密钥对，此处是密钥对中的公钥，当然，你也可以仅仅使用任意uuid充当key",
-          "markdownDescription": "如果你使用sudoku生成的ED25519密钥对，此处是密钥对中的公钥，当然，你也可以仅仅使用任意uuid充当key"
+          "description": "v1 填写 sudoku 生成的 ED25519 公钥或任意 UUID；v2 填写服务端私钥（mihomo generate sudoku-v2-keypair 的 PrivateKey）",
+          "markdownDescription": "`v1` 填写 sudoku 生成的 ED25519 公钥或任意 UUID；`v2` 填写服务端私钥（`mihomo generate sudoku-v2-keypair` 的 `PrivateKey`）"
         },
         "aead-method": {
           "enum": ["chacha20-poly1305", "aes-128-gcm", "none"],
-          "title": " 加密算法",
-          "description": " 加密算法",
-          "markdownDescription": " 加密算法",
+          "title": "加密算法",
+          "description": "仅 v1 加密算法",
+          "markdownDescription": "仅 `v1` 加密算法",
           "default": "chacha20-poly1305"
         },
         "padding-min": {
-          "type": "integer",
-          "title": "最小填充率",
-          "description": "0-100",
-          "markdownDescription": "0-100",
-          "default": 10
+          "allOf": [
+            {
+              "type": "integer",
+              "title": "最小填充率",
+              "description": "0-100",
+              "markdownDescription": "0-100"
+            },
+            { "deprecationMessage": "v1.19.36 已弃用(使用padding-rate代替)" }
+          ]
         },
         "padding-max": {
-          "type": "integer",
-          "title": "最大填充率",
-          "description": "0-100（要求不小于padding-min）",
-          "markdownDescription": "0-100（要求不小于`padding-min`）",
-          "default": 30
+          "allOf": [
+            {
+              "type": "integer",
+              "title": "最大填充率",
+              "description": "0-100（要求不小于padding-min）",
+              "markdownDescription": "0-100（要求不小于`padding-min`）"
+            },
+            { "deprecationMessage": "v1.19.36 已弃用(使用padding-rate代替)" }
+          ]
         },
         "table-type": {
           "enum": [
@@ -89,35 +119,35 @@
             "上行使用 “低熵” 表（约束：熵值/汉明权重(1) < 3）；下行使用 ASCII 表"
           ],
           "title": "映射表类型",
-          "description": "映射表类型",
-          "markdownDescription": "映射表类型",
+          "description": "仅 v1，映射表类型",
+          "markdownDescription": "仅 `v1`，映射表类型",
           "default": "prefer_ascii"
         },
         "handshake-timeout": {
           "type": "integer",
           "title": "握手超时",
-          "description": "单位: s",
-          "markdownDescription": "单位: s",
+          "description": "仅 v1，单位: s",
+          "markdownDescription": "仅 `v1`，单位: s",
           "default": 5
         },
         "enable-pure-downlink": {
           "type": "boolean",
           "title": "启用混淆下行",
-          "description": "禁用的情况下能在保证数据安全的前提下极大提升下行速度，与服务端端保持相同",
-          "markdownDescription": "禁用的情况下能在保证数据安全的前提下极大提升下行速度，与服务端端保持相同",
+          "description": "仅 v1，禁用的情况下能在保证数据安全的前提下极大提升下行速度，与客户端保持相同",
+          "markdownDescription": "仅 `v1`，禁用的情况下能在保证数据安全的前提下极大提升下行速度，与客户端保持相同",
           "default": true
         },
         "custom-table": {
           "type": "string",
           "title": "自定义字节布局",
-          "description": "必须包含2个x、2个p、4个v，可随意组合；只对 entropy 方向生效",
-          "markdownDescription": "必须包含2个x、2个p、4个v，可随意组合；只对 entropy 方向生效"
+          "description": "仅 v1，必须包含2个x、2个p、4个v，可随意组合；只对 entropy 方向生效",
+          "markdownDescription": "仅 `v1`，必须包含2个x、2个p、4个v，可随意组合；只对 entropy 方向生效"
         },
         "custom-tables": {
           "$ref": "#/definitions/types/stringArray",
           "title": "自定义字节布局列表（x/v/p）",
-          "description": "用于多表轮换；非空时覆盖 custom-table",
-          "markdownDescription": "用于多表轮换；非空时覆盖 custom-table"
+          "description": "仅 v1，用于多表轮换；非空时覆盖 custom-table",
+          "markdownDescription": "仅 `v1`，用于多表轮换；非空时覆盖 `custom-table`"
         },
         "disable-http-mask": {
           "allOf": [
@@ -163,22 +193,88 @@
         },
         "fallback": {
           "type": "string",
-          "title": "HTTP掩码回落",
-          "description": "用于可连接请求的回落转发，可与其他服务共端口",
-          "markdownDescription": "用于可连接请求的回落转发，可与其他服务共端口"
+          "title": "回落地址",
+          "description": "v1 用于可连接请求的回落转发；v2 用于握手失败的连接（udp-mode 为 force 时不生效）",
+          "markdownDescription": "`v1` 用于可连接请求的回落转发；`v2` 用于握手失败的连接（`udp-mode` 为 `force` 时不生效）"
         },
         "httpmask": {
           "$ref": "#/definitions/sudoku-http-mask-options",
           "title": "HTTP掩码配置",
-          "description": "HTTP掩码配置",
-          "markdownDescription": "HTTP掩码配置"
+          "description": "v1 默认开启；v2 写出本项且未 disable 时开启，且仅支持 disable",
+          "markdownDescription": "`v1` 默认开启；`v2` 写出本项且未 `disable` 时开启，且仅支持 `disable`"
+        },
+        "users": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/sudoku-user" },
+          "title": "用户列表",
+          "description": "仅 v2，配置非空用户列表即启用 Sudoku v2",
+          "markdownDescription": "仅 `v2`，配置非空用户列表即启用 Sudoku v2"
+        },
+        "padding-rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "title": "填充率上限",
+          "description": "v1 与 v2 通用，范围 0-1，每次写入在 0 到该值之间随机取填充概率",
+          "markdownDescription": "`v1` 与 `v2` 通用，范围 `0`-`1`，每次写入在 `0` 到该值之间随机取填充概率",
+          "default": 0
+        },
+        "udp-mode": {
+          "enum": ["on", "off", "force"],
+          "markdownEnumDescriptions": [
+            "默认，同端口提供原生 UDP",
+            "仅监听 TCP",
+            "仅监听原生 UDP，不监听 TCP（不能开启 httpmask）"
+          ],
+          "title": "UDP监听模式",
+          "description": "仅 v2，控制原生 UDP 监听模式",
+          "markdownDescription": "仅 `v2`，控制原生 UDP 监听模式",
+          "default": "on"
         },
         "mux-option": { "title": "多路复用配置", "$ref": "#/definitions/mux-option" }
       },
       "allOf": [
         {
-          "if": { "properties": { "enable-pure-downlink": { "const": false } } },
-          "then": { "properties": { "aead-method": { "not": { "const": "none" } } } }
+          "if": { "required": ["users"], "properties": { "users": { "minItems": 1 } } },
+          "then": {
+            "allOf": [
+              {
+                "if": { "required": ["httpmask"] },
+                "then": {
+                  "properties": {
+                    "httpmask": { "properties": { "mode": false, "path-root": false } }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": ["udp-mode", "httpmask"],
+                  "properties": { "udp-mode": { "const": "force" } }
+                },
+                "then": {
+                  "properties": {
+                    "httpmask": {
+                      "required": ["disable"],
+                      "properties": { "disable": { "const": true } }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "allOf": [
+              { "not": { "required": ["udp-mode"] } },
+              {
+                "if": {
+                  "required": ["enable-pure-downlink"],
+                  "properties": { "enable-pure-downlink": { "const": false } }
+                },
+                "then": { "properties": { "aead-method": { "not": { "const": "none" } } } }
+              }
+            ]
+          }
         }
       ]
     }

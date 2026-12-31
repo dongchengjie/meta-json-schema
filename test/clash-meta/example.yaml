@@ -1738,8 +1738,7 @@ proxies: # socks5
     port: 443
     key: "<client_key>" # 如果你使用sudoku生成的ED25519密钥对，请填写密钥对中的私钥，否则填入和服务端相同的uuid
     aead-method: chacha20-poly1305 # 可选：chacha20-poly1305、aes-128-gcm、none（不建议；且 enable-pure-downlink=false 时不可用）
-    padding-min: 2 # 最小填充率（0-100）
-    padding-max: 7 # 最大填充率（0-100，必须 >= padding-min）
+    padding-rate: 0.1 # 填充率上限（0-1，默认 0）
     table-type: prefer_ascii # 可选值：prefer_ascii、prefer_entropy、up_ascii_down_entropy、up_entropy_down_ascii
     custom-table: xpxvvpvv # 可选，自定义字节布局，必须包含2个x、2个p、4个v，可随意组合；只对 entropy 方向生效
     custom-tables: [
@@ -1756,6 +1755,22 @@ proxies: # socks5
       path-root: "" # 可选：HTTP 隧道端点一级路径前缀（双方需一致），例如 "aabbcc" 或 "/aabbcc/" => /aabbcc/session、/aabbcc/stream、/aabbcc/api/v1/upload、/aabbcc/ws
       multiplex: "off" # 可选字符串：off（默认）、auto（复用底层 HTTP 连接，减少建链 RTT）、on（Sudoku mux 单隧道多目标；仅在 mode=stream/poll/auto 生效；ws 强制 off）
     enable-pure-downlink: false # 可选：false=带宽优化下行（更快，要求 aead-method != none）；true=纯 Sudoku 下行
+
+  # sudoku v2
+  - name: sudoku-v2
+    type: sudoku
+    server: example.com
+    port: 443
+    key: "<user_private_key>"
+    server-key: "<server_public_key>"
+    padding-rate: 0.1
+    table-type: prefer_ascii
+    udp-mode: "on"
+    conns: 2
+    httpmask:
+      disable: false
+      tls: true
+      host: example.com
 
   # anytls
   - name: anytls
@@ -2794,8 +2809,7 @@ listeners:
     # routing-mark: 0 # 为监听socket设置routing-mark（仅支持linux）
     key: "<server_key>" # 如果你使用sudoku生成的ED25519密钥对，此处是密钥对中的公钥，当然，你也可以仅仅使用任意uuid充当key
     aead-method: chacha20-poly1305 # 可选：chacha20-poly1305、aes-128-gcm、none（不建议；且 enable-pure-downlink=false 时不可用）
-    padding-min: 1 # 最小填充率（0-100）
-    padding-max: 15 # 最大填充率（0-100，必须 >= padding-min）
+    padding-rate: 0.1 # 填充率上限（0-1，默认 0）
     table-type: prefer_ascii # 可选值：prefer_ascii、prefer_entropy、up_ascii_down_entropy、up_entropy_down_ascii
     custom-table: xpxvvpvv # 可选，自定义字节布局，必须包含2个x、2个p、4个v，可随意组合；只对 entropy 方向生效
     custom-tables: [
@@ -2810,6 +2824,20 @@ listeners:
       mode: legacy # 可选：legacy（默认）、stream（split-stream）、poll、auto（先 stream 再 poll）、ws（WebSocket 隧道）
       path-root: "" # 可选：HTTP 隧道端点一级路径前缀（双方需一致），例如 "aabbcc" 或 "/aabbcc/" => /aabbcc/session、/aabbcc/stream、/aabbcc/api/v1/upload、/aabbcc/ws
     fallback: "127.0.0.1:80" # 可选：用于可连接请求的回落转发，可与其他服务共端口
+
+  - name: sudoku-v2-in-1
+    type: sudoku
+    port: 8444
+    listen: 0.0.0.0
+    key: "<server_private_key>"
+    users:
+      - key: "<user_credential>"
+        alias: alice
+    padding-rate: 0.1
+    udp-mode: "on"
+    httpmask:
+      disable: false
+    fallback: "127.0.0.1:80"
 
   - name: trojan-in-1
     type: trojan
