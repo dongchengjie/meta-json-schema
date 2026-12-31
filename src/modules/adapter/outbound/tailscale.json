@@ -34,8 +34,8 @@
         "auth-key": {
           "$ref": "#/definitions/compatible/string",
           "title": "Tailscale 认证密钥",
-          "description": "不填写时首次启动会输出交互式登录 URL",
-          "markdownDescription": "不填写时首次启动会输出交互式登录 URL"
+          "description": "不填写时首次启动会输出交互式登录 URL；也可填写 OAuth client secret（此时需同时配置 advertise-tags）",
+          "markdownDescription": "不填写时首次启动会输出交互式登录 URL；也可填写 OAuth client secret（此时需同时配置 `advertise-tags`）"
         },
         "control-url": {
           "$ref": "#/definitions/compatible/string",
@@ -63,6 +63,14 @@
           "title": "启用UDP",
           "description": "启用UDP",
           "markdownDescription": "启用`UDP`"
+        },
+        "advertise-tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^tag:[A-Za-z][A-Za-z0-9-]*$" },
+          "title": "申请的 ACL 标签列表",
+          "description": "注册时申请的 Tailscale ACL tags，每项须以 tag: 开头，后接字母开头的字母、数字或连字符",
+          "markdownDescription": "注册时申请的 Tailscale ACL tags，每项须以 `tag:` 开头，后接字母开头的字母、数字或连字符"
         },
         "accept-routes": {
           "$ref": "#/definitions/compatible/boolean",

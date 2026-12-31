@@ -3,6 +3,7 @@
 ### Changes
 
 - 移除: listener mieru 弃用配置项 `user-hint-is-mandatory`
+- 新增: tailscale 出站新增配置项 `advertise-tags`，支持注册时申请 ACL 标签
 
 ---
 
