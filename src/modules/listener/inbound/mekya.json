@@ -36,9 +36,11 @@
     },
     "polling-interval-initial": {
       "type": "integer",
+      "minimum": 1,
       "title": "初始空轮询间隔",
       "description": "客户端参数，单位:ms",
-      "markdownDescription": "客户端参数，单位:`ms`"
+      "markdownDescription": "客户端参数，单位:`ms`",
+      "default": 200
     },
     "max-write-size": {
       "type": "integer",

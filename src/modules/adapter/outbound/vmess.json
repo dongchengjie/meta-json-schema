@@ -120,10 +120,11 @@
           "markdownDescription": "单位:`bytes`，`0`不限制"
         },
         "polling-interval-initial": {
-          "$ref": "#/definitions/compatible/integer",
+          "allOf": [{ "$ref": "#/definitions/compatible/integer" }, { "minimum": 1 }],
           "title": "初始空轮询间隔",
           "description": "单位:ms",
-          "markdownDescription": "单位:`ms`"
+          "markdownDescription": "单位:`ms`",
+          "default": 200
         },
         "max-write-size": {
           "$ref": "#/definitions/compatible/integer",
@@ -300,7 +301,9 @@
     },
     "shadow-tls-security-mode": {
       "required": ["shadow-tls-opts"],
-      "properties": { "shadow-tls-opts": { "$ref": "./shadowtls.json#/definitions/security-mode" } }
+      "properties": {
+        "shadow-tls-opts": { "$ref": "./shadowtls.json#/definitions/security-mode" }
+      }
     },
     "restls-security-mode": {
       "required": ["restls-opts"],

@@ -7,6 +7,10 @@
 - 新增: sudoku 出站与入站支持 v2（tsudoku）及配置项 `server-key`、`users`、`padding-rate`、`udp-mode`、`conns`，并移除 `padding-min` 与 `padding-max`
 - 新增: proxy 和 listener 新增 `naive` 协议，支持 HTTPS/HTTP/QUIC 传输及 UoT
 
+### Bug Fixes
+
+- 修复: vmess `mekya-opts` 省略 `polling-interval-initial` 时默认使用 `200`ms
+
 ---
 
 ## v1.19.35
