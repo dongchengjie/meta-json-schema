@@ -2578,6 +2578,20 @@ listeners:
   #   dC5jb20AAA==
   #   -----END ECH KEYS-----
 
+  - name: naive-in-1
+    type: naive
+    port: 10823 # 支持多个端口或端口范围，例如 10823,10825-10827
+    listen: 0.0.0.0
+    users:
+      - username: alice
+        password: change-me
+    network: ["tcp", "udp"]
+    certificate: ./server.crt
+    private-key: ./server.key
+    congestion-controller: bbr
+    cwnd: 32
+    bbr-profile: standard
+
   - name: tunnel-in-1
     type: tunnel
     port: 10816

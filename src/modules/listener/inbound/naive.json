@@ -1,0 +1,101 @@
+{
+  "type": "object",
+  "title": "inbound-naive",
+  "definitions": {
+    "enums": { "$ref": "../../../definitions/enums.json" },
+    "tls": { "$ref": "../../config/tls.json" },
+    "base-option": { "$ref": "./base.json" },
+    "naive-user": {
+      "type": "object",
+      "title": "认证配置",
+      "required": ["username", "password"],
+      "properties": {
+        "username": {
+          "type": "string",
+          "pattern": "^[^:]+$",
+          "title": "用户名",
+          "description": "认证用户名，非空且不能包含冒号",
+          "markdownDescription": "认证用户名，非空且不能包含冒号 `:`"
+        },
+        "password": {
+          "type": "string",
+          "title": "密码",
+          "description": "认证密码",
+          "markdownDescription": "认证密码"
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "title": "入站基础配置", "$ref": "#/definitions/base-option" },
+    {
+      "type": "object",
+      "title": "naive配置",
+      "required": ["users"],
+      "properties": {
+        "users": {
+          "type": "array",
+          "minItems": 1,
+          "title": "用户认证配置",
+          "description": "至少配置一个用户，用户名不可重复",
+          "markdownDescription": "至少配置一个用户，用户名不可重复",
+          "items": { "$ref": "#/definitions/naive-user" }
+        },
+        "certificate": { "$ref": "#/definitions/tls/properties/certificate" },
+        "private-key": { "$ref": "#/definitions/tls/properties/private-key" },
+        "client-auth-type": { "$ref": "#/definitions/tls/properties/client-auth-type" },
+        "client-auth-cert": { "$ref": "#/definitions/tls/properties/client-auth-cert" },
+        "ech-key": { "$ref": "#/definitions/tls/properties/ech-key" },
+        "network": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["tcp", "udp"], "markdownEnumDescriptions": ["tcp", "udp"] },
+          "title": "需要监听的网络类型",
+          "description": "tcp 提供 HTTPS（省略证书和私钥时为明文 HTTP/1.1），udp 提供 QUIC（HTTP/3，需配置证书和私钥）",
+          "markdownDescription": "`tcp` 提供 HTTPS（省略证书和私钥时为明文 HTTP/1.1），`udp` 提供 QUIC（HTTP/3，需配置证书和私钥）",
+          "default": ["tcp"]
+        },
+        "congestion-controller": { "$ref": "#/definitions/enums/congestion-controller" },
+        "cwnd": {
+          "type": "integer",
+          "title": "拥塞窗口大小",
+          "description": "仅适用于 QUIC，拥塞窗口大小(Congestion Window)",
+          "markdownDescription": "仅适用于 `QUIC`，拥塞窗口大小(Congestion Window)"
+        },
+        "bbr-profile": {
+          "enum": ["standard", "conservative", "aggressive"],
+          "markdownEnumDescriptions": ["标准", "保守", "激进"],
+          "title": "拥塞控制预设方案",
+          "description": "仅适用于 QUIC，拥塞控制预设方案",
+          "markdownDescription": "仅适用于 `QUIC`，拥塞控制预设方案",
+          "default": "standard"
+        }
+      },
+      "dependencies": {
+        "certificate": ["private-key"],
+        "private-key": ["certificate"],
+        "client-auth-type": ["certificate", "private-key"],
+        "client-auth-cert": ["certificate", "private-key"],
+        "ech-key": ["certificate", "private-key"]
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["network"],
+            "properties": { "network": { "contains": { "const": "udp" } } }
+          },
+          "then": { "required": ["certificate", "private-key"] }
+        },
+        {
+          "if": {
+            "required": ["client-auth-type"],
+            "properties": {
+              "client-auth-type": { "enum": ["verify-if-given", "require-and-verify"] }
+            }
+          },
+          "then": { "required": ["client-auth-cert"] }
+        }
+      ]
+    }
+  ]
+}

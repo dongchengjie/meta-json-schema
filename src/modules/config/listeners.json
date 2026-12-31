@@ -21,6 +21,7 @@
     "mieru": { "$ref": "../listener/inbound/mieru.json" },
     "sudoku": { "$ref": "../listener/inbound/sudoku.json" },
     "trusttunnel": { "$ref": "../listener/inbound/trusttunnel.json" },
+    "naive": { "$ref": "../listener/inbound/naive.json" },
     "shadowquic": { "$ref": "../listener/inbound/shadowquic.json" }
   },
   "items": {
@@ -160,7 +161,9 @@
           {
             "type": "object",
             "title": "hysteria2-realm配置",
-            "properties": { "type": { "title": "hysteria2-realm配置", "const": "hysteria2-realm" } }
+            "properties": {
+              "type": { "title": "hysteria2-realm配置", "const": "hysteria2-realm" }
+            }
           },
           { "$ref": "#/definitions/hysteria2-realm" }
         ]
@@ -213,6 +216,16 @@
             "properties": { "type": { "title": "trusttunnel配置", "const": "trusttunnel" } }
           },
           { "$ref": "#/definitions/trusttunnel" }
+        ]
+      },
+      {
+        "allOf": [
+          {
+            "type": "object",
+            "title": "naive配置",
+            "properties": { "type": { "title": "naive配置", "const": "naive" } }
+          },
+          { "$ref": "#/definitions/naive" }
         ]
       },
       {
