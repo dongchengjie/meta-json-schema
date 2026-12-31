@@ -105,6 +105,28 @@
           "title": "自定义 CA 证书",
           "description": "PEM 格式根证书内容，替换默认 Chrome Root Store；protocol 为 http 时忽略",
           "markdownDescription": "PEM 格式根证书内容，替换默认 Chrome Root Store；`protocol` 为 `http` 时忽略"
+        },
+        "udp": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用UDP",
+          "description": "允许通过此节点转发 UDP，需同时开启 udp-over-tcp",
+          "markdownDescription": "允许通过此节点转发 `UDP`，需同时开启 `udp-over-tcp`",
+          "default": false
+        },
+        "udp-over-tcp": {
+          "$ref": "#/definitions/compatible/boolean",
+          "title": "启用UDP over TCP",
+          "description": "通过 CONNECT 流转发 UDP，服务端需支持 UoT",
+          "markdownDescription": "通过 `CONNECT` 流转发 `UDP`，服务端需支持 `UoT`",
+          "default": false
+        },
+        "udp-over-tcp-version": {
+          "enum": [1, 2],
+          "markdownEnumDescriptions": ["旧版协议（legacy）", "当前协议"],
+          "title": "UDP over TCP的协议版本",
+          "description": "应与服务端支持的版本一致",
+          "markdownDescription": "应与服务端支持的版本一致",
+          "default": 1
         }
       },
       "allOf": [

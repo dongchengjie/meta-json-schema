@@ -1862,6 +1862,9 @@ proxies: # socks5
     username: username
     password: password
     protocol: https
+    udp: true
+    udp-over-tcp: true
+    udp-over-tcp-version: 2
     sni: proxy.example.com
     ech-opts:
       enable: true
